@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="ky">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Smile Stom Osh - Үй-бүлөлүк стоматология</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        :root {
+            --primary: #8B5CF6;
+            --primary-hover: #7C3AED;
+            --bg-body: #F4F7FB;
+            --text-main: #1F2937;
+            --text-muted: #4B5563;
+            --card-bg: #FFFFFF;
+            --header-bg: rgba(255, 255, 255, 0.85);
+            --border-color: #E5E7EB;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 30px -3px rgba(0, 0, 0, 0.1);
+            --gradient-accent: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+            --footer-bg: #0F172A;
+            --footer-text: #F8FAFC;
+        }
+
+        body.dark-mode {
+            --primary: #A78BFA;
+            --primary-hover: #8B5CF6;
+            --bg-body: #0B1120;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --card-bg: #1E293B;
+            --header-bg: rgba(15, 23, 42, 0.85);
+            --border-color: #334155;
+            --shadow-md: 0 10px 30px -3px rgba(0, 0, 0, 0.5);
+            --footer-bg: #080C14;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.7;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+            font-size: 16px;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .font-title {
+            font-family: 'Playfair Display', serif;
+            letter-spacing: -0.02em;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--header-bg);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: #FFFFFF;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            font-size: 26px;
+        }
+
+        .logo-text h1 {
+            font-family: 'Caveat', cursive;
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--primary);
+        }
+
+        .logo-text p {
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0.8;
+            letter-spacing: 0.05em;
+        }
+
+        .burger-btn {
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            color: var(--text-main);
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1001;
+        }
+
+        .burger-btn:hover {
+            color: var(--primary);
+        }
+
+        .nav {
+            position: fixed;
+            top: 72px;
+            /* Header height offset */
+            right: -100%;
+            /* Hidden by default */
+            width: 280px;
+            height: calc(100vh - 72px);
+            background: var(--card-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 30px 25px;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            z-index: 999;
+            gap: 20px;
+            border-left: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .nav {
+            box-shadow: -5px 0 20px rgba(0, 0, 0, 0.5);
+            background: var(--header-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .nav.active {
+            right: 0;
+        }
+
+        .nav a {
+            font-weight: 600;
+            font-size: 1.05rem;
+            text-transform: uppercase;
+            color: var(--text-main);
+            position: relative;
+            white-space: nowrap;
+            width: 100%;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav a:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .nav a:hover {
+            color: var(--primary);
+        }
+
+        .nav a i {
+            width: 25px;
+            text-align: center;
+            margin-right: 8px;
+        }
+
+        .mode-toggle-wrap {
+            margin-top: auto;
+            margin-bottom: 30px;
+            width: 100%;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mode-toggle {
+            cursor: pointer;
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            padding: 5px;
+            border-radius: 50%;
+        }
+
+        .mode-toggle:hover {
+            color: var(--primary);
+            background: var(--border-color);
+        }
+
+        @media (min-width: 1024px) {
+            .burger-btn {
+                display: none !important;
+            }
+
+            .nav {
+                position: static;
+                flex-direction: row;
+                width: auto;
+                height: auto;
+                background: transparent !important;
+                box-shadow: none !important;
+                border: none;
+                padding: 0;
+                align-items: center;
+                gap: 15px;
+                overflow: visible;
+            }
+
+            .nav a {
+                border-bottom: none;
+                padding-bottom: 0;
+                width: auto;
+                font-size: 1.05rem;
+                text-transform: none;
+                font-weight: 700;
+            }
+
+            .nav a i {
+                display: none;
+            }
+
+            .mode-toggle-wrap {
+                margin: 0;
+                padding: 0;
+                border: none;
+                width: auto;
+            }
+
+            .mode-toggle-wrap span {
+                display: none;
+            }
+
+            body.dark-mode .nav {
+                background: transparent !important;
+                box-shadow: none !important;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+        }
+
+        .hero {
+            padding: 50px 0;
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 40px 0;
+            }
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        @media (max-width: 992px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        .hero-content h2 {
+            font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+            line-height: 1.15;
+            margin-bottom: 24px;
+            font-weight: 800;
+        }
+
+        .hero-content p.desc {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            max-width: 100%;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        .highlight {
+            color: var(--primary);
+        }
+
+        .schedule-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .form-card {
+            background: var(--card-bg);
+            padding: 30px 25px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 480px) {
+            .form-card {
+                padding: 25px 20px;
+            }
+
+            .form-card h3 {
+                font-size: 1.5rem;
+            }
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-body);
+            color: var(--text-main);
+            margin-bottom: 18px;
+            font-size: 0.95rem;
+        }
+
+        .btn {
+            display: inline-block;
+            text-align: center;
+            background: var(--gradient-accent);
+            color: white !important;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .client-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .client-card {
+            background: var(--bg-body);
+            padding: 12px 15px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .client-info h5 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .client-info p {
+            font-size: 0.8rem;
+        }
+
+        .clear-btn {
+            background: #fee2e2;
+            color: #ef4444;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .section {
+            padding: 60px 0;
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding: 45px 0;
+            }
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 0 15px;
+        }
+
+        .section-title h2 {
+            font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+            margin-bottom: 16px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .section-title p {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .about-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        @media (max-width: 992px) {
+            .about-wrap {
+                grid-template-columns: 1fr;
+                gap: 35px;
+            }
+        }
+
+        .about-text h3 {
+            font-size: 2.2rem;
+            margin-bottom: 18px;
+            font-weight: 700;
+        }
+
+        .about-text p {
+            font-size: 1rem;
+            margin-bottom: 18px;
+        }
+
+        .features-list {
+            list-style: none;
+            display: grid;
+            gap: 12px;
+        }
+
+        .features-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.05rem;
+        }
+
+        .awards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .award-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .award-card h4 {
+            font-size: 1.2rem;
+            margin: 10px 0;
+        }
+
+        .award-card p {
+            font-size: 1rem;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .compare-wrap {
+            display: flex;
+            height: 220px;
+            width: 100%;
+            position: relative;
+        }
+
+        @media (max-width: 480px) {
+            .compare-wrap {
+                height: 190px;
+            }
+        }
+
+        .compare-img {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .label {
+            position: absolute;
+            bottom: 12px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .doctor-section {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 35px 30px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .doctor-section {
+                padding: 25px 20px;
+                margin-bottom: 16px;
+            }
+        }
+
+        section[id="doctor"] {
+            padding: 0 0 20px 0;
+        }
+
+        section[id="doctor"]:last-of-type {
+            padding-bottom: 60px;
+        }
+
+        @media (max-width: 768px) {
+            section[id="doctor"] {
+                padding: 0 0 15px 0;
+            }
+
+            section[id="doctor"]:last-of-type {
+                padding-bottom: 45px;
+            }
+        }
+
+        .doctor-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 35px;
+            align-items: center;
+        }
+
+        @media (max-width: 992px) {
+            .doctor-grid {
+                grid-template-columns: 1fr;
+                gap: 25px;
+                text-align: center;
+            }
+        }
+
+        .doctor-img {
+            background: var(--gradient-accent);
+            border-radius: 24px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            max-width: 280px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .doctor-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .doctor-grid div:last-child h2 {
+            font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+            margin-bottom: 18px;
+            font-weight: 800;
+        }
+
+        .doctor-grid div:last-child p {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 992px) {
+            .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .contact-card {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 16px 20px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            transition: 0.3s;
+        }
+
+        .contact-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--bg-body);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .contact-text h4 {
+            font-size: 1rem;
+            margin-bottom: 3px;
+        }
+
+        .contact-text p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .map-wrapper {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            height: 100%;
+            min-height: 350px;
+            background: #e0e0e0;
+        }
+
+        #clinic-map {
+            width: 100%;
+            height: 100%;
+            min-height: 350px;
+            z-index: 1;
+        }
+
+        body.dark-mode .leaflet-tile-pane {
+            filter: brightness(0.7) contrast(1.2);
+        }
+
+        @media (max-width: 768px) {
+            .map-wrapper {
+                min-height: 300px;
+            }
+
+            #clinic-map {
+                min-height: 300px;
+            }
+        }
+
+        footer {
+            background: var(--footer-bg);
+            color: var(--footer-text);
+            padding: 60px 0 20px 0;
+            margin-top: 50px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+            text-align: left;
+        }
+
+        @media (max-width: 768px) {
+            .footer-grid {
+                text-align: center;
+            }
+        }
+
+        .footer-col h3 {
+            font-size: 1.35rem;
+            margin-bottom: 20px;
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+        }
+
+        .footer-col p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-col ul li a {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            transition: color 0.3s, transform 0.3s;
+            display: inline-block;
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        @media (max-width: 768px) {
+            .footer-col ul li a:hover {
+                transform: none;
+            }
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .footer-socials {
+                justify-content: center;
+            }
+        }
+
+        .footer-socials a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .footer-socials a:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .logo-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 18px;
+            }
+
+            .logo-text h1 {
+                font-size: 1.2rem;
+            }
+
+            .btn {
+                padding: 12px 16px;
+                font-size: 0.9rem;
+            }
+
+            .award-card {
+                padding: 15px;
+            }
+
+            .award-card i {
+                font-size: 2rem;
+            }
+
+            .contact-card {
+                padding: 12px 15px;
+                gap: 12px;
+            }
+
+            .contact-icon {
+                width: 42px;
+                height: 42px;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Modals for Doctor */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .modal-content.cabinet-large {
+            max-width: 100%;
+            width: 100%;
+            height: 100%;
+            border-radius: 0;
+        }
+
+        .assigned-doctor {
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        /* Doctor Cabinet Dashboard */
+        .cab-layout {
+            display: flex;
+            height: 100vh;
+        }
+
+        @media (max-width: 768px) {
+            .cab-layout {
+                flex-direction: column;
+            }
+        }
+
+        .cab-sidebar {
+            width: 280px;
+            background: var(--gradient-accent);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .cab-sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+        }
+
+        .cab-doc-profile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .cab-stats {
+            width: 100%;
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 12px 10px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-box .stat-num {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .stat-box .stat-label {
+            font-size: 0.70rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+        }
+
+        .cab-logout-btn {
+            margin-top: auto;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .cab-logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .cab-main {
+            flex: 1;
+            background: var(--bg-body);
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 768px) {
+            .cab-main {
+                padding: 15px;
+            }
+        }
+
+        .cab-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .cab-client-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .cab-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            transition: 0.2s;
+        }
+
+        .cab-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .cab-card.done {
+            border-left-color: #10b981;
+            opacity: 0.7;
+        }
+
+        .cab-card.done:hover {
+            transform: none;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .cab-card.rejected {
+            border-left-color: #ef4444;
+            opacity: 0.7;
+        }
+
+        .cab-card.rejected:hover {
+            transform: none;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .cab-card-info h5 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cab-card-info p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+
+        .cab-card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .cab-btn {
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cab-btn-done {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .cab-btn-done:hover {
+            background: #a7f3d0;
+        }
+
+        body.dark-mode .cab-btn-done {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        body.dark-mode .cab-btn-done:hover {
+            background: rgba(16, 185, 129, 0.3);
+        }
+
+        .cab-btn-reject {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .cab-btn-reject:hover {
+            background: #fecaca;
+        }
+
+        body.dark-mode .cab-btn-reject {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        body.dark-mode .cab-btn-reject:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .price-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .price-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+
+        .price-info h4 {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        .price-info p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .price-amount {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: rgba(139, 92, 246, 0.1);
+            padding: 6px 14px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        .toast-notification {
+            position: fixed;
+            bottom: -150px;
+            right: 20px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 15px 20px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 9999;
+            transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 380px;
+        }
+
+        .toast-notification.show {
+            bottom: 20px;
+        }
+
+        .toast-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-accent);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .toast-content h4 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+
+        .toast-content p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.1rem;
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            transition: 0.2s;
+        }
+
+        .toast-close:hover {
+            color: var(--primary);
+        }
+
+        /* Smile Kids Section */
+        .kids-features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .kids-feature-card {
+            background: var(--card-bg);
+            padding: 30px 25px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 2px dashed #fbcfe8;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kids-feature-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: var(--shadow-md);
+            border-color: #ec4899;
+        }
+
+        body.dark-mode .kids-feature-card {
+            border-color: #9d174d;
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .kids-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 20px auto;
+            box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .kids-feature-card h4 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            color: var(--text-main);
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+        }
+
+        .kids-feature-card p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        body.dark-mode section#kids {
+            background: linear-gradient(135deg, #1e1b4b 0%, #14532d 100%) !important;
+        }
+
+        .kids-details-btn {
+            background: rgba(236, 72, 153, 0.1);
+            color: #ec4899;
+            border: 1px solid rgba(236, 72, 153, 0.3);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .kids-details-btn:hover {
+            background: #ec4899;
+            color: white;
+            box-shadow: 0 4px 10px rgba(236, 72, 153, 0.3);
+        }
+
+        .kids-modal-list {
+            list-style: none;
+            text-align: left;
+            margin-top: 15px;
+        }
+
+        .kids-modal-list li {
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        .kids-modal-list li:last-child {
+            border-bottom: none;
+        }
+
+        .review-card {
+            background: var(--bg-body);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: 0.3s;
+        }
+
+        .review-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .review-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .review-card-header h5 {
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .review-card-doctor {
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .review-card p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="#" class="logo">
+                <div class="logo-icon"><i class="fas fa-tooth"></i></div>
+                <div class="logo-text">
+                    <h1>Smile Stom</h1>
+                    <p>Сиздин тандооңуз</p>
+                </div>
+            </a>
+            <button class="burger-btn" id="burger-btn" title="Меню">
+                <i class="fas fa-bars"></i>
+            </button>
+            <nav class="nav" id="nav-menu">
+                <a href="#about" onclick="closeBurgerMenu()"><i class="fas fa-info-circle"></i> Клиника</a>
+                <a href="#kids" onclick="closeBurgerMenu()" style="color: #ec4899; font-weight: 700;"><i
+                        class="fas fa-child"></i> Smile Kids</a>
+                <a href="#results" onclick="closeBurgerMenu()"><i class="fas fa-camera"></i> Жыйынтыктар</a>
+                <a href="#doctor" onclick="closeBurgerMenu()"><i class="fas fa-user-md"></i> Адистер</a>
+                <a href="#reviews" onclick="closeBurgerMenu()"><i class="fas fa-star"></i> Пикирлер</a>
+                <a href="#contact" onclick="closeBurgerMenu()"><i class="fas fa-phone-alt"></i> Байланыш</a>
+                <a href="javascript:void(0)" onclick="toggleClientModal(); closeBurgerMenu();"
+                    style="color: var(--primary);"><i class="fas fa-users"></i> Кардарлар</a>
+                <a href="javascript:void(0)" onclick="toggleAdminLogin(); closeBurgerMenu();"
+                    style="color: #ea580c; font-weight: 700;"><i class="fas fa-user-shield"></i> Админ</a>
+                <a href="javascript:void(0)" onclick="toggleDoctorModal(); closeBurgerMenu();"
+                    style="color: #1c8722; font-weight: 700;"><i class="fas fa-user-md"></i> Кабинет врача</a>
+
+                <div class="mode-toggle-wrap">
+                    <span style="font-size: 0.95rem; font-weight: 600;">Теманы алмаштыруу</span>
+                    <i class="fas fa-moon mode-toggle" id="theme-btn" title="Теманы алмаштыруу"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container hero-grid">
+            <div class="hero-content">
+                <div
+                    style="background: rgba(139, 92, 246, 0.1); color: var(--primary); padding: 6px 14px; border-radius: 50px; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; font-weight: 700; font-size: 0.8rem;">
+                    <i class="fas fa-star"></i> Ишенимдүү тандоо. Кардарлар: <span id="client-count">150</span>+
+                </div>
+                <h2>Бүтүндөй <span class="highlight">үй-бүлө</span> үчүн стоматология</h2>
+                <p class="desc">Жылмаюуңуздун ден соолугу жана сулуулугу. Адистердин тажрыйбасы 15 жылдан көбүрөөк.
+                    Балдарды жана чоңдорду оорутпай дарылайбыз.</p>
+
+                <div class="schedule-card">
+                    <div class="schedule-row"><i class="far fa-calendar-alt"></i> Иштөө графиги (6/7)</div>
+                    <hr style="border: 0; border-top: 1px dashed var(--border-color); margin: 8px 0;">
+                    <div class="schedule-row">Дүйшөмбү - Жума: <span>09:00 - 17:00</span></div>
+                    <div class="schedule-row">Ишемби: <span>09:00 - 12:00</span></div>
+                    <div class="schedule-row">Жекшемби: <span style="color: #ef4444;">Дем алыш</span></div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h3>Онлайн жазылуу</h3>
+                <form id="appointmentForm">
+                    <input type="text" id="name" placeholder="Сиздин атыңыз" required>
+                    <input type="tel" id="phone" placeholder="Телефон номериңиз (+996...)" required>
+                    <select id="service" required>
+                        <option value="" disabled selected>Кызматты тандаңыз</option>
+                        <option value="Консультация">Консультация (Көрүнүү)</option>
+                        <option value="Лечение">Тиш дарылоо / Кариес</option>
+                        <option value="Брекет">Брекет системалары</option>
+                        <option value="Имплант">Имплантация</option>
+                        <option value="Тазалоо">Тиш тазалоо жана агартуу</option>
+                    </select>
+                    <button type="submit" class="btn">Кабыл алууга жазылуу</button>
+                </form>
+                <p style="text-align: center; margin-top: 12px; font-size: 0.75rem; color: var(--text-muted);">Сиздин
+                    маалыматыңыз купуя сакталат</p>
+            </div>
+        </div>
+    </section>
+
+
+    <div class="modal-overlay" id="admin-login-overlay" style="z-index: 2500;">
+        <div class="modal-content" style="max-width: 350px; text-align: center; padding: 35px 25px;">
+            <button class="modal-close" onclick="closeAdminLogin()"><i class="fas fa-times"></i></button>
+            <div style="font-size: 3rem; color: var(--primary); margin-bottom: 10px;"><i class="fas fa-user-shield"></i>
+            </div>
+            <h3 style="margin-bottom: 20px; color: var(--text-main); font-size: 1.5rem;">Админ панель</h3>
+            <div id="admin-login-error"
+                style="color: #ef4444; font-size: 0.85rem; text-align: center; margin-bottom: 15px; display: none;">
+                Туура эмес логин же сырсөз</div>
+            <input type="text" id="admin_login_input" placeholder="Логин">
+            <input type="password" id="admin_password_input" placeholder="Сырсөз">
+            <button class="btn" onclick="loginAdmin()" style="width: 100%;">Кирүү</button>
+        </div>
+    </div>
+
+
+    <!-- Client Read-Only Modal -->
+    <div class="modal-overlay" id="client-modal-overlay">
+        <div class="modal-content"
+            style="display: flex; flex-direction: column; padding: 25px; max-width: 800px; width: 95%; height: 85vh; margin: auto;">
+            <div class="admin-header"
+                style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 1.5rem; margin: 0;"><i class="fas fa-list-alt"
+                        style="color: var(--primary); margin-right: 10px;"></i> Катталган кардарлар</h3>
+                <button class="modal-close" onclick="closeClientModal()"
+                    style="position: static; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); background: none; border: none; display: flex; align-items: center;"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div id="client-list" class="client-list" style="flex: 1; overflow-y: auto; max-height: none;"></div>
+        </div>
+    </div>
+
+    <!-- True Admin Modal -->
+    <div class="modal-overlay" id="true-admin-overlay">
+        <div class="modal-content"
+            style="display: flex; flex-direction: column; padding: 25px; max-width: 800px; width: 95%; height: 85vh; margin: auto;">
+            <div class="admin-header"
+                style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <h3 style="font-size: 1.5rem; margin: 0;"><i class="fas fa-user-shield"
+                            style="color: #ea580c; margin-right: 10px;"></i> Админ</h3>
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="showAdminTab('clients')" id="tab-clients"
+                            style="background: var(--primary); color: white; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer;">Кардарлар</button>
+                        <button onclick="showAdminTab('reviews')" id="tab-reviews"
+                            style="background: var(--bg-body); color: var(--text-main); border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 8px; cursor: pointer;">Пикирлер</button>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button onclick="clearBase()" class="clear-btn" id="clear-clients-btn"><i
+                            class="fas fa-trash-alt"></i> Базаны
+                        тазалоо</button>
+                    <button class="modal-close" onclick="closeTrueAdmin()"
+                        style="position: static; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); background: none; border: none; display: flex; align-items: center;"><i
+                            class="fas fa-times"></i></button>
+                </div>
+            </div>
+            <div id="true-admin-list" class="client-list" style="flex: 1; overflow-y: auto; max-height: none;"></div>
+            <div id="true-admin-reviews" class="client-list"
+                style="flex: 1; overflow-y: auto; max-height: none; display: none;"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="arrival-modal-overlay" style="z-index: 2500;">
+        <div class="modal-content"
+            style="max-width: 350px; text-align: center; border: 2px solid var(--primary); padding: 35px 25px;">
+            <div style="font-size: 3rem; color: var(--primary); margin-bottom: 10px;"><i class="far fa-clock"></i></div>
+            <h3 style="margin-bottom: 20px; color: var(--text-main); font-size: 1.5rem;">Время прибытия</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">Пожалуйста, укажите точное
+                время, во сколько пришел пациент:</p>
+            <div style="margin-bottom: 25px;">
+                <input type="time" id="arrival-time-input"
+                    style="font-size: 2.5rem; width: 100%; text-align: center; color: var(--text-main); font-weight: 800; background: var(--bg-body); padding: 15px; border-radius: 15px; box-shadow: inset 0 3px 6px rgba(0,0,0,0.05); border: 1px solid var(--border-color); margin-bottom: 0; outline: none; cursor: pointer;">
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn" style="flex: 1;" onclick="confirmArrival()">Сохранить</button>
+                <button class="btn"
+                    style="flex: 1; background: #ef4444; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);"
+                    onclick="closeArrivalModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="doctor-modal-overlay">
+        <div class="modal-content" id="doctor-login-form">
+            <button class="modal-close" onclick="closeDoctorModal()"><i class="fas fa-times"></i></button>
+            <h3 style="margin-bottom: 20px; text-align: center;"><i class="fas fa-user-md"
+                    style="color: var(--primary);"></i> Вход для врача</h3>
+            <div id="login-error"
+                style="color: #ef4444; font-size: 0.85rem; text-align: center; margin-bottom: 15px; display: none;">
+                Неверный логин или пароль</div>
+            <input type="text" id="doc_login" placeholder="Логин">
+            <input type="password" id="doc_password" placeholder="Пароль">
+            <button class="btn" onclick="loginDoctor()">Войти</button>
+        </div>
+
+        <div class="modal-content cabinet-large" id="doctor-cabinet-panel"
+            style="display: none; padding: 0; overflow: hidden;">
+            <button class="modal-close" onclick="closeDoctorModal()"
+                style="z-index: 10; color: white; background: rgba(0,0,0,0.3); border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; right: 15px; top: 15px;"><i
+                    class="fas fa-times"></i></button>
+            <div class="cab-layout">
+                <div class="cab-sidebar">
+                    <div class="cab-doc-profile">
+                        <img id="cab-doc-img" src="terapevt.jpeg" alt="Doctor"
+                            style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 15px;">
+                        <h4 id="logged-doc-name"
+                            style="color: white; font-size: 1.1rem; text-align: center; margin-bottom: 5px;">Доктор</h4>
+                        <p id="logged-doc-spec"
+                            style="color: rgba(255,255,255,0.8); font-size: 0.85rem; text-align: center;">Специальность
+                        </p>
+                    </div>
+
+                    <div class="cab-stats">
+                        <div class="stat-box">
+                            <span class="stat-num" id="stat-total">0</span>
+                            <span class="stat-label">Всего</span>
+                        </div>
+                        <div class="stat-box"
+                            style="background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.4);">
+                            <span class="stat-num" id="stat-today">0</span>
+                            <span class="stat-label">Ожидают</span>
+                        </div>
+                        <div class="stat-box"
+                            style="background: rgba(16,185,129,0.25); border-color: rgba(16,185,129,0.4);">
+                            <span class="stat-num" id="stat-done">0</span>
+                            <span class="stat-label">Принято</span>
+                        </div>
+                        <div class="stat-box"
+                            style="background: rgba(239,68,68,0.25); border-color: rgba(239,68,68,0.4);">
+                            <span class="stat-num" id="stat-rejected">0</span>
+                            <span class="stat-label">Отказано</span>
+                        </div>
+                    </div>
+
+                    <button onclick="logoutDoctor()" class="cab-logout-btn"><i class="fas fa-sign-out-alt"></i> Выйти из
+                        кабинета</button>
+                </div>
+
+                <div class="cab-main">
+                    <div class="cab-header">
+                        <h3><i class="far fa-calendar-check" style="color: var(--primary);"></i> Расписание пациентов
+                        </h3>
+                    </div>
+                    <div id="doctor-client-list" class="cab-client-list">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="about" class="section">
+        <div class="container section-title">
+            <h2>Клиника жөнүндө</h2>
+            <p>Көп жылдык тажрыйба жана сапаттын кепилдиги</p>
+        </div>
+        <div class="container about-wrap">
+            <div class="about-text">
+                <h3>Ден соолугуңузга кам көрүү</h3>
+                <p>Smile Stom стоматологиясы — бул балдарды жана чоңдорду оорутпай дарылаган заманбап клиника. Биз
+                    алдыңкы технологияларды, коопсуздуктун жогорку деңгээлин жана бүт үй-бүлө үчүн жайлуу атмосфераны
+                    бириктирдик.</p>
+                <ul class="features-list">
+                    <li><i class="fas fa-check-circle"></i> Адистердин тажрыйбасы 15 жылдан ашык</li>
+                    <li><i class="fas fa-check-circle"></i> Заманбап жабдуулар (3D сканер, микроскоп)</li>
+                    <li><i class="fas fa-check-circle"></i> Инфекциялык коопсуздуктун жогорку деңгээли</li>
+                    <li><i class="fas fa-check-circle"></i> Бардык дарылоого 100% кепилдик</li>
+                </ul>
+            </div>
+            <div class="awards-grid">
+                <div class="award-card"><i class="fas fa-trophy"></i>
+                    <h4>Мыкты адистер</h4>
+                    <p>Шаардын алдыңкы стоматологдору</p>
+                </div>
+                <div class="award-card"><i class="fas fa-certificate"></i>
+                    <h4>Эл аралык тажрыйба</h4>
+                    <p>Сертификатталган мастерлер</p>
+                </div>
+                <div class="award-card"><i class="fas fa-star"></i>
+                    <h4>1000+ жылмаюу</h4>
+                    <p>Ыраазы болгон бейтаптар</p>
+                </div>
+                <div class="award-card"><i class="fas fa-shield-alt"></i>
+                    <h4>Ишенимтүүлүк</h4>
+                    <p>Лицензияланган кызмат</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="services" class="section">
+        <div class="container section-title">
+            <h2>Кызматтар жана баалар</h2>
+            <p>Ош шаарындагы эң жеткиликтүү жана сапаттуу стоматология</p>
+        </div>
+        <div class="container price-grid">
+            <div class="price-card">
+                <div class="price-info">
+                    <h4>Консультация</h4>
+                    <p>Көрүнүү жана диагноз коюу</p>
+                </div>
+                <div class="price-amount">Акысыз</div>
+            </div>
+            <div class="price-card">
+                <div class="price-info">
+                    <h4>Кариести дарылоо</h4>
+                    <p>Сапаттуу пломба коюу (Лечение)</p>
+                </div>
+                <div class="price-amount">1500 с. баштап</div>
+            </div>
+            <div class="price-card">
+                <div class="price-info">
+                    <h4>Тиш жулуу</h4>
+                    <p>Оорутпай жана тез удаление</p>
+                </div>
+                <div class="price-amount">1000 с. баштап</div>
+            </div>
+            <div class="price-card">
+                <div class="price-info">
+                    <h4>Брекет системасы</h4>
+                    <p>Тиштерди түзөө (1 жаак үчүн)</p>
+                </div>
+                <div class="price-amount">15000 с. баштап</div>
+            </div>
+            <div class="price-card">
+                <div class="price-info">
+                    <h4>Имплантация</h4>
+                    <p>Тиш имплантын орнотуу</p>
+                </div>
+                <div class="price-amount">20000 с. баштап</div>
+            </div>
+            <div class="price-card">
+                <div class="price-info">
+                    <h4>Тишти тазалоо</h4>
+                    <p>Ультраүн менен тазалоо (чистка)</p>
+                </div>
+                <div class="price-amount">2000 с.</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="kids" class="section" style="background: linear-gradient(135deg, #fdf4ff 0%, #f0fdf4 100%);">
+        <div class="container section-title">
+            <h2 style="color: #ec4899; font-family: 'Poppins', sans-serif;"><i class="fas fa-child"
+                    style="margin-right: 10px;"></i> Smile Kids</h2>
+            <p style="font-weight: 500; color: var(--text-muted);">Көз жашсыз жана коркуусуз балдар стоматологиясы!</p>
+        </div>
+        <div class="container kids-features-grid">
+            <div class="kids-feature-card">
+                <div class="kids-icon" style="background: #fbcfe8; color: #db2777;"><i class="fas fa-certificate"></i>
+                </div>
+                <h4>Баатырлык үчүн грамоталар</h4>
+                <p>Ийгиликтүү дарылоодон кийин ар бир кичинекей баатырга атайын грамота тапшырабыз!</p>
+                <button class="kids-details-btn" onclick="openKidsModal('gramota')"><i class="fas fa-eye"></i> Түрлөрүн
+                    көрүү</button>
+            </div>
+            <div class="kids-feature-card">
+                <div class="kids-icon" style="background: #bfdbfe; color: #2563eb;"><i class="fas fa-tv"></i></div>
+                <h4>Жакшы көргөн мультфильмдер</h4>
+                <p>Бөлүнүп жана эс алыш үчүн, дарылоо учурунда кызыктуу мультфильмдерди көрсөтөбүз.</p>
+                <button class="kids-details-btn" onclick="openKidsModal('multfilm')"><i class="fas fa-eye"></i> Түрлөрүн
+                    көрүү</button>
+            </div>
+            <div class="kids-feature-card">
+                <div class="kids-icon" style="background: #fde68a; color: #d97706;"><i class="fas fa-gift"></i></div>
+                <h4>Белектер жана сюрприздер</h4>
+                <p>Кабыл алуудан кийин наристеге мотивация берүү үчүн пайдалуу белектерди жана оюнчуктарды беребиз.</p>
+                <button class="kids-details-btn" onclick="openKidsModal('belek')"><i class="fas fa-eye"></i> Түрлөрүн
+                    көрүү</button>
+            </div>
+            <div class="kids-feature-card">
+                <div class="kids-icon" style="background: #a7f3d0; color: #059669;"><i class="fas fa-tooth"></i></div>
+                <h4>Гигиена сабактары</h4>
+                <p>Балага оюн түрүндө тишти туура тазалоону жана кариестин алдын алууну үйрөтөбүз.</p>
+                <button class="kids-details-btn" onclick="openKidsModal('gigiena')"><i class="fas fa-eye"></i> Сабактар
+                    маалыматы</button>
+            </div>
+            <div class="kids-feature-card">
+                <div class="kids-icon" style="background: #e9d5ff; color: #7c3aed;"><i class="fas fa-heart"></i></div>
+                <h4>Өзгөчө мамиле</h4>
+                <p>Стоматологдун отургучуна көнүктүрүп, куралдар менен коркуу сезими жок тааныштырабыз.</p>
+                <button class="kids-details-btn" onclick="openKidsModal('mamile')"><i class="fas fa-eye"></i> Ыкмалар
+                    менен таанышуу</button>
+            </div>
+            <div class="kids-feature-card">
+                <div class="kids-icon" style="background: #fed7aa; color: #ea580c;"><i class="fas fa-gamepad"></i></div>
+                <h4>Оюн зонасы</h4>
+                <p>Кабыл алууга чейин наристе биздин жайлуу балдар бурчубузда кызыктуу убакыт өткөрө алат.</p>
+                <button class="kids-details-btn" onclick="openKidsModal('oyun')"><i class="fas fa-eye"></i> Зона
+                    мүнкүнчүлүктөрү</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kids Details Modal -->
+    <div class="modal-overlay" id="kids-modal-overlay" style="z-index: 2500;">
+        <div class="modal-content" style="max-width: 420px; padding: 30px; border: 2px solid #ec4899;">
+            <button class="modal-close" onclick="closeKidsModal()"><i class="fas fa-times"></i></button>
+            <div style="text-align: center;">
+                <div class="kids-icon" id="kids-modal-icon"
+                    style="background: #fbcfe8; color: #db2777; width: 60px; height: 60px; font-size: 1.5rem; margin-bottom: 15px;">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h3 id="kids-modal-title"
+                    style="margin-bottom: 5px; color: var(--text-main); font-size: 1.25rem; font-family: 'Poppins', sans-serif;">
+                    Маалымат</h3>
+            </div>
+            <ul class="kids-modal-list" id="kids-modal-list">
+            </ul>
+        </div>
+    </div>
+
+    <section id="results" class="section"
+        style="background: var(--card-bg); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+        <div class="container section-title">
+            <h2>Дарылоонун жыйынтыктары</h2>
+            <p>Процедурага чейинки жана кийинки чыныгы мисалдар</p>
+        </div>
+        <div class="container gallery-grid">
+            <div class="gallery-item">
+                <div class="compare-wrap">
+                    <div class="compare-img before" style="background-image: url('1.jpeg'); background-size: cover;">
+                        <span class="label">Алгач</span>
+                    </div>
+                    <div class="compare-img after" style="background-image: url('2.jpeg'); background-size: cover;">
+                        <span class="label">Кийин</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="compare-wrap">
+                    <div class="compare-img before" style="background-image: url('3.jpeg'); background-size: cover;">
+                        <span class="label">Алгач</span>
+                    </div>
+                    <div class="compare-img after" style="background-image: url('4.jpeg'); background-size: cover;">
+                        <span class="label">Кийин</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="compare-wrap">
+                    <div class="compare-img before" style="background-image: url('5.jpeg'); background-size: cover;">
+                        <span class="label">Алгач</span>
+                    </div>
+                    <div class="compare-img after" style="background-image: url('6.jpeg'); background-size: cover;">
+                        <span class="label">Кийин</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="compare-wrap">
+                    <div class="compare-img before" style="background-image: url('7.jpeg'); background-size: cover;">
+                        <span class="label">Алгач</span>
+                    </div>
+                    <div class="compare-img after" style="background-image: url('8.jpeg'); background-size: cover;">
+                        <span class="label">Кийин</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="compare-wrap">
+                    <div class="compare-img before" style="background-image: url('9.jpeg'); background-size: cover;">
+                        <span class="label">Алгач</span>
+                    </div>
+                    <div class="compare-img after" style="background-image: url('10.jpeg'); background-size: cover;">
+                        <span class="label">Кийин</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <div class="compare-wrap">
+                    <div class="compare-img before" style="background-image: url('11.jpeg'); background-size: cover;">
+                        <span class="label">Алгач</span>
+                    </div>
+                    <div class="compare-img after" style="background-image: url('12.jpeg'); background-size: cover;">
+                        <span class="label">Кийин</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="doctor">
+        <div class="container">
+            <div class="doctor-section">
+                <div class="doctor-grid">
+                    <div class="doctor-img"><img src="terapevt.jpeg" alt="Врач"></div>
+                    <div>
+                        <h4 style="color: var(--primary); font-size: 0.85rem; margin-bottom: 8px;">Врач - терапевт</h4>
+                        <h2>Абдукайымов Эрик Каныбекович</h2>
+                        <p>2007-ж Кыргыз мамлекеттик медициналык академиясы, стоматология факультети аяктаган.
+                            2007-2008-жж - Ош шаардык ЦПиНМО аяктаган. 2008-2010-жж - Ош шаардык №2 тиш клиникасында
+                            иштеген. 2010-жылдан бери - "Smile" жеке стоматологиялык клиникасында иштеп келе жатат.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="doctor-section">
+                <div class="doctor-grid">
+                    <div class="doctor-img"><img src="xirurg.jpeg" alt="Врач"></div>
+                    <div>
+                        <h4 style="color: var(--primary); font-size: 0.85rem; margin-bottom: 8px;">Врач терапевт, хирург
+                        </h4>
+                        <h2>Бабаева Зарина Салахиддинова</h2>
+                        <p>2020-ж ОшМУ стоматология факультети аяктап ординатураны 2022-ж аяктаган. Стажы 3жыл.
+                            2022-жылдан бери "Smile" жеке стоматологиялык клиникасында иштеп келе жатат.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="doctor-section">
+                <div class="doctor-grid">
+                    <div class="doctor-img"><img src="vrach.jpeg" alt="Врач"></div>
+                    <div>
+                        <h4 style="color: var(--primary); font-size: 0.85rem; margin-bottom: 8px;">Врач высшей категории
+                        </h4>
+                        <h2>Урайимова Минарам Нурматовна</h2>
+                        <p>40 жылдан ашык стажы бар. 1983-ж Кыргыз мамлекеттик медициналык академиясын аяктаган.
+                            1983-1984-жж Ош облустук ооруканасында интернатураны аяктаган. 1984-жж - Ош шаардык №2 тиш
+                            клиникасында иштеген. 2020-жылдан бери "Smile" жеке стоматологиялык клиникасында иштеп келе
+                            жатат.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="doctor-section">
+                <div class="doctor-grid">
+                    <div class="doctor-img"><img src="ortodont.jpeg" alt="Врач"></div>
+                    <div>
+                        <h4 style="color: var(--primary); font-size: 0.85rem; margin-bottom: 8px;">Врач ортодонт</h4>
+                        <h2>Кадырбаева Диана Бахтияровна</h2>
+                        <p>2020-ж ОшМУ стоматология факультети аяктап ординатурага ЦПНМОго тапшырып аяктаган. 5 айлык
+                            стажировканы Москва шаарында Яна Владимировнанын клиникасында аяктаган.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section">
+        <div class="container section-title">
+            <h2>Биз менен байланыш</h2>
+            <p>Суроолоруңуз болсо бизге жазыңыз же чалыңыз</p>
+        </div>
+        <div class="container contact-grid">
+            <div class="contact-info">
+                <a href="tel:+996552424245" class="contact-card">
+                    <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
+                    <div class="contact-text">
+                        <h4>Телефон номер</h4>
+                        <p>+996 552 42 42 45 (Чалуулар үчүн)</p>
+                    </div>
+                </a>
+                <a href="https://wa.me/996553060561" target="_blank" class="contact-card whatsapp">
+                    <div class="contact-icon"><i class="fab fa-whatsapp"></i></div>
+                    <div class="contact-text">
+                        <h4>WhatsApp</h4>
+                        <p>Бизге жазыңыз жана онлайн консультация алыңыз</p>
+                    </div>
+                </a>
+                <a href="https://instagram.com/smile_stom_osh" target="_blank" class="contact-card instagram">
+                    <div class="contact-icon"><i class="fab fa-instagram"></i></div>
+                    <div class="contact-text">
+                        <h4>Instagram</h4>
+                        <p>Биздин иштер жана жашообуз</p>
+                    </div>
+                </a>
+                <div class="contact-card">
+                    <div class="contact-icon" style="color: #ef4444;"><i class="fas fa-map-marker-alt"></i></div>
+                    <div class="contact-text">
+                        <h4>Дарек (Ош шаары)</h4>
+                        <p>Алымбек Датка 264</p>
+                    </div>
+                </div>
+                <a href="https://go.2gis.com/SFIyf" target="_blank" class="btn" style="margin-top: 5px;"><i
+                        class="fas fa-map-marked-alt" style="margin-right: 8px;"></i> 2ГИС аркылуу картадан ачуу</a>
+            </div>
+            <div class="map-wrapper">
+                <div id="clinic-map"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="reviews" class="section"
+        style="background: var(--card-bg); border-top: 1px solid var(--border-color);">
+        <div class="container section-title">
+            <h2>Пикирлер жана баалар</h2>
+            <p>Врачтарга баа берип, өз пикириңизди калтырыңыз</p>
+        </div>
+        <div class="container" style="max-width: 600px; margin: 0 auto;">
+            <div class="form-card" style="padding: 30px;">
+                <form id="reviewForm">
+                    <input type="text" id="review-name" placeholder="Сиздин атыңыз" required
+                        style="margin-bottom: 15px;">
+
+                    <select id="review-doctor" required style="margin-bottom: 15px;">
+                        <option value="" disabled selected>Врачты тандаңыз</option>
+                        <option value="Абдукайымов Эрик Каныбекович (Терапевт)">Абдукайымов Эрик Каныбекович (Терапевт)
+                        </option>
+                        <option value="Бабаева Зарина Салахиддинова (Хирург)">Бабаева Зарина Салахиддинова (Хирург)
+                        </option>
+                        <option value="Урайимова Минарам Нурматовна (Врач жогорку категорияда)">Урайимова Минарам
+                            Нурматовна (Врач высшей категории)</option>
+                        <option value="Кадырбаева Диана Бахтияровна (Ортодонт)">Кадырбаева Диана Бахтияровна (Ортодонт)
+                        </option>
+                        <option value="Жалпы клиника боюнча">Жалпы клиника боюнча</option>
+                    </select>
+
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 8px;">Баа
+                            бериңиз:</label>
+                        <div class="rating-stars" id="rating-stars"
+                            style="display: flex; gap: 8px; font-size: 1.8rem; color: #d1d5db; cursor: pointer;">
+                            <i class="fas fa-star" data-val="1"></i>
+                            <i class="fas fa-star" data-val="2"></i>
+                            <i class="fas fa-star" data-val="3"></i>
+                            <i class="fas fa-star" data-val="4"></i>
+                            <i class="fas fa-star" data-val="5"></i>
+                        </div>
+                        <input type="hidden" id="review-rating" value="0" required>
+                    </div>
+
+                    <textarea id="review-text" rows="4" placeholder="Сиздин пикириңиз..." required
+                        style="width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-main); margin-bottom: 15px; font-family: 'Inter', sans-serif; resize: vertical; font-size: 0.95rem;"></textarea>
+
+                    <button type="submit" class="btn"><i class="fas fa-paper-plane" style="margin-right: 8px;"></i>
+                        Пикир калтыруу</button>
+                </form>
+            </div>
+
+            <div id="reviews-list"
+                style="margin-top: 40px; display: flex; flex-direction: column; gap: 15px; max-height: 500px; overflow-y: auto; padding-right: 5px;">
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div style="font-size: 2rem; margin-bottom: 10px; color: var(--primary);"><i
+                            class="fas fa-tooth"></i></div>
+                    <h3 style="font-family: 'Caveat', cursive; font-size: 1.8rem; margin-bottom: 15px;">Smile Stom</h3>
+                    <p>Ош шаарындагы бүтүндөй үй-бүлө үчүн заманбап стоматологиялык клиника. Биз сиздин жылмаюуңузга кам
+                        көрөбүз.</p>
+                    <div class="footer-socials">
+                        <a href="https://wa.me/996553060561" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                        <a href="https://instagram.com/smile_stom_osh" target="_blank"><i
+                                class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-telegram-plane"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h3>Биздин кызматтар</h3>
+                    <ul>
+                        <li><a href="#services"><i class="fas fa-angle-right"
+                                    style="margin-right: 8px; font-size: 0.8rem;"></i> Тишти дарылоо жана пломбалоо</a>
+                        </li>
+                        <li><a href="#services"><i class="fas fa-angle-right"
+                                    style="margin-right: 8px; font-size: 0.8rem;"></i> Тишти агартуу (Отбеливание)</a>
+                        </li>
+                        <li><a href="#services"><i class="fas fa-angle-right"
+                                    style="margin-right: 8px; font-size: 0.8rem;"></i> Брекет системалары орнотуу</a>
+                        </li>
+                        <li><a href="#services"><i class="fas fa-angle-right"
+                                    style="margin-right: 8px; font-size: 0.8rem;"></i> Имплантация жана протездөө</a>
+                        </li>
+                        <li><a href="#services"><i class="fas fa-angle-right"
+                                    style="margin-right: 8px; font-size: 0.8rem;"></i> Балдар стоматологиясы</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Байланыш маалыматы</h3>
+                    <p><i class="fas fa-map-marker-alt" style="margin-right: 10px; color: var(--primary);"></i> Ош
+                        шаары, Алымбек Датка 264</p>
+                    <p><i class="fas fa-phone-alt" style="margin-right: 10px; color: var(--primary);"></i> <a
+                            href="tel:+996552424245" style="color: inherit; text-decoration: none;">+996 552 42 42
+                            45</a></p>
+                    <p><i class="far fa-envelope" style="margin-right: 10px; color: var(--primary);"></i>
+                        info@smilestom.kg</p>
+                    <p><i class="far fa-clock" style="margin-right: 10px; color: var(--primary);"></i> Дүйшөмбү - Жума:
+                        9:00 - 17:00</p>
+                    <p><i class="far fa-clock" style="margin-right: 10px; color: var(--primary);"></i> Ишемби: 9:00 -
+                        12:00</p>
+                </div>
+                <div class="footer-col">
+                    <h3>Пайдалуу шилтемелер</h3>
+                    <ul>
+                        <li><a href="#about"><i class="fas fa-angle-right"
+                                    style="margin-right: 8px; font-size: 0.8rem;"></i> Клиника жөнүндө</a></li>
+                        <li><a href="#doctor"><i class="fas fa-angle-right"
+                                    style="margin-right: 8px; font-size: 0.8rem;"></i> Биздин врачтар</a></li>
+                        <li><a href="#gallery"><i class="fas fa-angle-right"
+                                    style="margin-right: 8px; font-size: 0.8rem;"></i> Биздин жумуштар (До/После)</a>
+                        </li>
+                        <li><a href="#contact"><i class="fas fa-angle-right"
+                                    style="margin-right: 8px; font-size: 0.8rem;"></i> Картадан көрүү (2ГИС)</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Smile Stom Ош. Бардык укуктар корголгон.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const themeBtn = document.getElementById('theme-btn');
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.body.classList.add('dark-mode');
+            themeBtn.classList.replace('fa-moon', 'fa-sun');
+        }
+        themeBtn.onclick = () => {
+            document.body.classList.toggle('dark-mode');
+            if (document.body.classList.contains('dark-mode')) {
+                themeBtn.classList.replace('fa-moon', 'fa-sun');
+                localStorage.setItem('theme', 'dark');
+                if (window.clinicMap) {
+                    updateMapTiles();
+                }
+            } else {
+                themeBtn.classList.replace('fa-sun', 'fa-moon');
+                localStorage.setItem('theme', 'light');
+                if (window.clinicMap) {
+                    updateMapTiles();
+                }
+            }
+        };
+
+        const form = document.getElementById('appointmentForm');
+        const clientCountDisp = document.getElementById('client-count');
+        const clientList = document.getElementById('client-list');
+
+        function loadClients() {
+            const clients = JSON.parse(localStorage.getItem('smile_db')) || [];
+
+            const clientCountDisp = document.getElementById('client-count');
+            if (clientCountDisp) clientCountDisp.innerText = 150 + clients.length;
+
+            const clientList = document.getElementById('client-list');
+            const adminList = document.getElementById('true-admin-list');
+
+            if (clientList) clientList.innerHTML = '';
+            if (adminList) adminList.innerHTML = '';
+
+            if (clients.length === 0) {
+                const emptyMsg = '<p style="text-align: center; color: var(--text-muted); padding: 30px;">Азырынча катталган кардарлар жок...</p>';
+                if (clientList) clientList.innerHTML = emptyMsg;
+                if (adminList) adminList.innerHTML = emptyMsg;
+                return;
+            }
+
+            clients.slice().reverse().forEach(c => {
+                const docInfo = c.doctorName ? `<div class="assigned-doctor"><i class="fas fa-stethoscope"></i> Врач: ${c.doctorName}</div>` : '';
+
+                let statusBadge = `<span style="background: #fef08a; color: #854d0e; padding: 4px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; margin-left: 10px; display: inline-flex; align-items: center; gap: 4px;"><i class="fas fa-clock"></i> Күтүүдө</span>`;
+                if (c.status === 'done') {
+                    const timeAdd = c.arrivalTime ? ` (${c.arrivalTime})` : '';
+                    statusBadge = `<span style="background: #d1fae5; color: #059669; padding: 4px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; margin-left: 10px; display: inline-flex; align-items: center; gap: 4px;"><i class="fas fa-check-double"></i> Принято${timeAdd}</span>`;
+                } else if (c.status === 'rejected') {
+                    statusBadge = `<span style="background: #fee2e2; color: #ef4444; padding: 4px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; margin-left: 10px; display: inline-flex; align-items: center; gap: 4px;"><i class="fas fa-times-circle"></i> Отказано</span>`;
+                }
+
+                const sharedInner = `
+                    <div class="client-info">
+                        <h5 style="display: flex; align-items: center; flex-wrap: wrap; gap: 5px;">${c.name} ${statusBadge}</h5>
+                        <p><i class="fas fa-phone-alt"></i> <a href="tel:${c.phone}">${c.phone}</a> | <i class="fas fa-tooth"></i> ${c.service}</p>
+                        ${docInfo}
+                    </div>
+                `;
+
+                // Read Only Card
+                const readCard = document.createElement('div');
+                readCard.className = 'client-card';
+                readCard.innerHTML = sharedInner + `<div class="client-time">${c.time}</div>`;
+                if (clientList) clientList.appendChild(readCard);
+
+                // Admin Card with delete button
+                const adminCard = document.createElement('div');
+                adminCard.className = 'client-card';
+                adminCard.innerHTML = sharedInner + `
+                    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+                        <span class="client-time" style="font-size:0.8rem; color:var(--text-muted);">${c.time}</span>
+                        <div style="display:flex; gap: 6px;">
+                            <button onclick="editClientTime('${c.id || c.time}')" style="background: #e0f2fe; color: #0284c7; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600; transition:0.2s;"><i class="fas fa-edit"></i> Убакыт</button>
+                            <button onclick="deleteClient('${c.id || c.time}')" style="background: #fee2e2; color: #ef4444; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600; transition:0.2s;"><i class="fas fa-trash"></i> Өчүрүү</button>
+                        </div>
+                    </div>
+                `;
+                if (adminList) adminList.appendChild(adminCard);
+            });
+        }
+
+        function deleteClient(id) {
+            if (confirm('Бул кардарды өчүрүүгө ишенесизби?')) {
+                let clients = JSON.parse(localStorage.getItem('smile_db')) || [];
+                clients = clients.filter(c => c.id !== id && c.time !== id);
+                localStorage.setItem('smile_db', JSON.stringify(clients));
+                loadClients();
+                if (currentLoggedDoc) loadDoctorClients();
+            }
+        }
+
+        function editClientTime(id) {
+            let clients = JSON.parse(localStorage.getItem('smile_db')) || [];
+            let cIndex = clients.findIndex(c => c.id === id || c.time === id);
+            if (cIndex !== -1) {
+                let newTime = prompt('Жаңы дата жана убакытты жазып өзгөртүңүз (мисалы: 12.04 15:30):', clients[cIndex].time);
+                if (newTime !== null && newTime.trim() !== '') {
+                    clients[cIndex].time = newTime;
+                    localStorage.setItem('smile_db', JSON.stringify(clients));
+                    loadClients();
+                    if (currentLoggedDoc) loadDoctorClients();
+                }
+            }
+        }
+
+
+
+
+        function toggleClientModal() {
+            document.getElementById('client-modal-overlay').style.display = 'flex';
+        }
+
+        function closeClientModal() {
+            document.getElementById('client-modal-overlay').style.display = 'none';
+        }
+
+        function toggleAdminLogin() {
+            document.getElementById('admin-login-overlay').style.display = 'flex';
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('admin-login-overlay').style.display = 'none';
+        }
+
+        function closeTrueAdmin() {
+            document.getElementById('true-admin-overlay').style.display = 'none';
+        }
+
+        function loginAdmin() {
+            const l = document.getElementById('admin_login_input').value.trim();
+            const p = document.getElementById('admin_password_input').value.trim();
+            if (l === 'admin' && p === 'admin') {
+                document.getElementById('admin-login-overlay').style.display = 'none';
+                document.getElementById('true-admin-overlay').style.display = 'flex';
+                document.getElementById('admin_login_input').value = '';
+                document.getElementById('admin_password_input').value = '';
+                document.getElementById('admin-login-error').style.display = 'none';
+            } else {
+                document.getElementById('admin-login-error').style.display = 'block';
+            }
+        }
+
+        setTimeout(() => {
+            document.getElementById('cleaning-toast').classList.add('show');
+        }, 6000);
+
+        function closeToast() {
+            document.getElementById('cleaning-toast').classList.remove('show');
+        }
+
+        function clearBase() {
+            if (confirm('Бүт кардарлардын тизмесин өчүрөсүзбү?')) {
+                localStorage.removeItem('smile_db');
+                loadClients();
+            }
+        }
+
+        function showAdminTab(tab) {
+            if (tab === 'clients') {
+                document.getElementById('true-admin-list').style.display = 'block';
+                document.getElementById('true-admin-reviews').style.display = 'none';
+                document.getElementById('tab-clients').style.background = 'var(--primary)';
+                document.getElementById('tab-clients').style.color = 'white';
+                document.getElementById('tab-reviews').style.background = 'var(--bg-body)';
+                document.getElementById('tab-reviews').style.color = 'var(--text-main)';
+                document.getElementById('clear-clients-btn').style.display = 'block';
+            } else {
+                document.getElementById('true-admin-list').style.display = 'none';
+                document.getElementById('true-admin-reviews').style.display = 'block';
+                document.getElementById('tab-reviews').style.background = 'var(--primary)';
+                document.getElementById('tab-reviews').style.color = 'white';
+                document.getElementById('tab-clients').style.background = 'var(--bg-body)';
+                document.getElementById('tab-clients').style.color = 'var(--text-main)';
+                document.getElementById('clear-clients-btn').style.display = 'none';
+                loadAdminReviews();
+            }
+        }
+
+        function loadAdminReviews() {
+            const reviewsContainer = document.getElementById('true-admin-reviews');
+            const reviews = JSON.parse(localStorage.getItem('smile_reviews')) || [];
+
+            reviewsContainer.innerHTML = '';
+            if (reviews.length === 0) {
+                reviewsContainer.innerHTML = '<p style="text-align: center; margin-top: 20px; color: var(--text-muted);">Пикирлер жок.</p>';
+                return;
+            }
+
+            reviews.forEach(r => {
+                let starsHtml = '';
+                for (let i = 0; i < 5; i++) {
+                    if (i < r.rating) starsHtml += '<i class="fas fa-star" style="color: #f59e0b;"></i> ';
+                    else starsHtml += '<i class="far fa-star" style="color: #d1d5db;"></i> ';
+                }
+
+                const card = document.createElement('div');
+                card.className = 'client-card';
+                card.innerHTML = `
+                    <div style="flex: 1; margin-right: 15px;">
+                        <h5 style="margin-bottom: 5px;"><i class="far fa-user-circle" style="color: var(--primary);"></i> ${r.name} <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal; margin-left: 10px;">${r.date || ''}</span></h5>
+                        <div style="font-size: 0.85rem; color: var(--primary); font-weight: 600; margin-bottom: 5px;">${r.doctor}</div>
+                        <div style="margin-bottom: 5px; font-size: 0.9rem;">${starsHtml}</div>
+                        <p style="font-size: 0.9rem; font-style: italic;">"${r.text}"</p>
+                    </div>
+                    <div style="display: flex; gap: 5px; flex-direction: row; margin-top: 5px;">
+                        <button onclick="editReviewText('${r.id}')" style="background: #e0f2fe; color: #0284c7; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600; transition:0.2s; white-space: nowrap;"><i class="fas fa-edit"></i> Оңдоо</button>
+                        <button onclick="deleteReview('${r.id}')" style="background: #fee2e2; color: #ef4444; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600; transition:0.2s; white-space: nowrap;"><i class="fas fa-trash"></i> Өчүрүү</button>
+                    </div>
+                `;
+                reviewsContainer.appendChild(card);
+            });
+        }
+
+        function deleteReview(id) {
+            if (confirm('Бул пикирди өчүрүүгө ишенесизби?')) {
+                let reviews = JSON.parse(localStorage.getItem('smile_reviews')) || [];
+                reviews = reviews.filter(r => r.id !== id);
+                localStorage.setItem('smile_reviews', JSON.stringify(reviews));
+                loadAdminReviews();
+                if (typeof loadReviews === 'function') loadReviews();
+            }
+        }
+
+        function editReviewText(id) {
+            let reviews = JSON.parse(localStorage.getItem('smile_reviews')) || [];
+            let rev = reviews.find(r => r.id === id);
+            if (rev) {
+                let newText = prompt('Пикирди оңдоо:', rev.text);
+                if (newText !== null && newText.trim() !== '') {
+                    rev.text = newText;
+                    localStorage.setItem('smile_reviews', JSON.stringify(reviews));
+                    loadAdminReviews();
+                    if (typeof loadReviews === 'function') loadReviews();
+                }
+            }
+        }
+
+        form.onsubmit = (e) => {
+            e.preventDefault();
+            const serviceVal = document.getElementById('service').value;
+
+            let assignedDoctorName = "Не назначен";
+            let assignedDoctorLogin = "";
+            if (serviceVal === 'Консультация') {
+                assignedDoctorName = "Урайимова Минарам Нурматовна";
+                assignedDoctorLogin = "minaram";
+            } else if (serviceVal === 'Лечение' || serviceVal === 'Тазалоо') {
+                assignedDoctorName = "Абдукайымов Эрик Каныбекович";
+                assignedDoctorLogin = "erik";
+            } else if (serviceVal === 'Брекет') {
+                assignedDoctorName = "Кадырбаева Диана Бахтияровна";
+                assignedDoctorLogin = "diana";
+            } else if (serviceVal === 'Имплант') {
+                assignedDoctorName = "Бабаева Зарина Салахиддинова";
+                assignedDoctorLogin = "zarina";
+            }
+
+            const newClient = {
+                id: Date.now().toString(),
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                service: serviceVal,
+                time: new Date().toLocaleString(),
+                doctorId: assignedDoctorLogin,
+                doctorName: assignedDoctorName,
+                status: 'waiting'
+            };
+            const clients = JSON.parse(localStorage.getItem('smile_db')) || [];
+            clients.push(newClient);
+            localStorage.setItem('smile_db', JSON.stringify(clients));
+
+            alert('Ийгиликтүү жазылдыңыз! Сиз менен жакын арада байланышабыз.');
+            form.reset();
+            loadClients();
+            if (currentLoggedDoc) loadDoctorClients();
+        };
+
+        const doctorsDB = {
+            'erik': { pass: 'erik', name: 'Абдукайымов Эрик Каныбекович', spec: 'Врач - терапевт', img: 'terapevt.jpeg' },
+            'zarina': { pass: 'zarina', name: 'Бабаева Зарина Салахиддинова', spec: 'Врач терапевт, хирург', img: 'xirurg.jpeg' },
+            'minaram': { pass: 'minaram', name: 'Урайимова Минарам Нурматовна', spec: 'Врач высшей категории', img: 'vrach.jpeg' },
+            'diana': { pass: 'diana', name: 'Кадырбаева Диана Бахтияровна', spec: 'Врач ортодонт', img: 'ortodont.jpeg' }
+        };
+
+        const docModalOverlay = document.getElementById('doctor-modal-overlay');
+        const docLoginForm = document.getElementById('doctor-login-form');
+        const docCabinet = document.getElementById('doctor-cabinet-panel');
+        let currentLoggedDoc = null;
+
+        function toggleDoctorModal() {
+            docModalOverlay.style.display = 'flex';
+            if (currentLoggedDoc) {
+                docLoginForm.style.display = 'none';
+                docCabinet.style.display = 'block';
+                loadDoctorClients();
+            } else {
+                docLoginForm.style.display = 'block';
+                docCabinet.style.display = 'none';
+            }
+        }
+
+        function closeDoctorModal() {
+            docModalOverlay.style.display = 'none';
+        }
+
+        function loginDoctor() {
+            const l = document.getElementById('doc_login').value.trim();
+            const p = document.getElementById('doc_password').value.trim();
+            const err = document.getElementById('login-error');
+
+            if (doctorsDB[l] && doctorsDB[l].pass === p) {
+                currentLoggedDoc = { id: l, name: doctorsDB[l].name, spec: doctorsDB[l].spec, img: doctorsDB[l].img };
+                err.style.display = 'none';
+                document.getElementById('logged-doc-name').innerText = currentLoggedDoc.name;
+                document.getElementById('logged-doc-spec').innerText = currentLoggedDoc.spec;
+                document.getElementById('cab-doc-img').src = currentLoggedDoc.img;
+                document.getElementById('doc_login').value = '';
+                document.getElementById('doc_password').value = '';
+                toggleDoctorModal();
+            } else {
+                err.style.display = 'block';
+            }
+        }
+
+        function logoutDoctor() {
+            currentLoggedDoc = null;
+            toggleDoctorModal();
+        }
+
+        function loadDoctorClients() {
+            if (!currentLoggedDoc) return;
+            const docClientList = document.getElementById('doctor-client-list');
+            const clients = JSON.parse(localStorage.getItem('smile_db')) || [];
+
+            const myClients = clients.filter(c => c.doctorId === currentLoggedDoc.id);
+
+            document.getElementById('stat-total').innerText = myClients.length;
+            const waitingClients = myClients.filter(c => c.status !== 'done' && c.status !== 'rejected');
+            document.getElementById('stat-today').innerText = waitingClients.length;
+            document.getElementById('stat-done').innerText = myClients.filter(c => c.status === 'done').length;
+            if (document.getElementById('stat-rejected')) {
+                document.getElementById('stat-rejected').innerText = myClients.filter(c => c.status === 'rejected').length;
+            }
+
+            docClientList.innerHTML = '';
+
+            if (myClients.length === 0) {
+                docClientList.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 40px;"><i class="fas fa-clipboard-list" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.5;"></i><br>У вас пока нет записей пациентов.</div>';
+                return;
+            }
+
+            myClients.slice().reverse().forEach(c => {
+                const isDone = c.status === 'done';
+                const isRejected = c.status === 'rejected';
+                const card = document.createElement('div');
+                card.className = `cab-card ${isDone ? 'done' : ''} ${isRejected ? 'rejected' : ''}`;
+
+                let actionBtn = '';
+                if (isDone) {
+                    const arrTimeStr = c.arrivalTime ? `<div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;"><i class="far fa-clock"></i> Прибыл в <span style="font-weight: 700; color: var(--text-main); font-size: 0.9rem;">${c.arrivalTime}</span></div>` : '';
+                    actionBtn = `<div style="text-align: right;"><span style="color: #10b981; font-size: 0.9rem; font-weight: 600;"><i class="fas fa-check-double"></i> Принят</span>${arrTimeStr}</div>`;
+                } else if (isRejected) {
+                    actionBtn = `<span style="color: #ef4444; font-size: 0.9rem; font-weight: 600;"><i class="fas fa-times-circle"></i> Отказано</span>`;
+                } else {
+                    actionBtn = `
+                        <button class="cab-btn cab-btn-done" onclick="promptArrivalTime('${c.id || c.time}')"><i class="fas fa-check"></i> Принять</button>
+                        <button class="cab-btn cab-btn-reject" style="margin-left: 5px;" onclick="markPatientStatus('${c.id || c.time}', 'rejected')"><i class="fas fa-times"></i> Отказать</button>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="cab-card-info">
+                        <h5><i class="far fa-user-circle" style="color: var(--primary);"></i> ${c.name}</h5>
+                        <p><i class="fas fa-phone-alt" style="width: 15px;"></i> <a href="tel:${c.phone}">${c.phone}</a></p>
+                        <p><i class="fas fa-tooth" style="width: 15px;"></i> <span style="font-weight:600;">${c.service}</span></p>
+                        <p style="color: var(--primary); margin-top: 5px;"><i class="far fa-clock" style="width: 15px;"></i> ${c.time}</p>
+                    </div>
+                    <div class="cab-card-actions">
+                        ${actionBtn}
+                    </div>
+                `;
+                docClientList.appendChild(card);
+            });
+        }
+
+        function markPatientStatus(id, newStatus) {
+            const clients = JSON.parse(localStorage.getItem('smile_db')) || [];
+            const idx = clients.findIndex(c => c.id === id || c.time === id);
+            if (idx !== -1) {
+                clients[idx].status = newStatus;
+                localStorage.setItem('smile_db', JSON.stringify(clients));
+                loadDoctorClients();
+            }
+        }
+
+        let pendingArrivalPatientId = null;
+
+        function promptArrivalTime(id) {
+            pendingArrivalPatientId = id;
+            const now = new Date();
+            const h = now.getHours().toString().padStart(2, '0');
+            const m = now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('arrival-time-input').value = `${h}:${m}`;
+            document.getElementById('arrival-modal-overlay').style.display = 'flex';
+        }
+
+        function closeArrivalModal() {
+            document.getElementById('arrival-modal-overlay').style.display = 'none';
+            pendingArrivalPatientId = null;
+        }
+
+        function confirmArrival() {
+            if (!pendingArrivalPatientId) return;
+            const timeVal = document.getElementById('arrival-time-input').value;
+            const clients = JSON.parse(localStorage.getItem('smile_db')) || [];
+            const idx = clients.findIndex(c => c.id === pendingArrivalPatientId || c.time === pendingArrivalPatientId);
+            if (idx !== -1) {
+                clients[idx].status = 'done';
+                clients[idx].arrivalTime = timeVal;
+                localStorage.setItem('smile_db', JSON.stringify(clients));
+                loadDoctorClients();
+                loadClients();
+            }
+            closeArrivalModal();
+        }
+
+        let clinicMap;
+        let currentTileLayer;
+
+        const clinicLat = 40.514464;
+        const clinicLng = 72.810346;
+
+        function getTileUrl() {
+            return 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+        }
+
+        function getAttribution() {
+            return '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+        }
+
+        function updateMapTiles() {
+            if (currentTileLayer) {
+                clinicMap.removeLayer(currentTileLayer);
+            }
+            currentTileLayer = L.tileLayer(getTileUrl(), {
+                attribution: getAttribution(),
+                maxZoom: 19
+            }).addTo(clinicMap);
+        }
+
+        function initMap() {
+            clinicMap = L.map('clinic-map').setView([clinicLat, clinicLng], 17);
+
+            currentTileLayer = L.tileLayer(getTileUrl(), {
+                attribution: getAttribution(),
+                maxZoom: 19
+            }).addTo(clinicMap);
+
+
+            const customIcon = L.divIcon({
+                html: '<div style="background: var(--primary); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); border: 3px solid white;"><i class="fas fa-tooth" style="color: white; font-size: 20px;"></i></div>',
+                iconSize: [40, 40],
+                popupAnchor: [0, -20],
+                className: 'custom-marker'
+            });
+
+
+            const marker = L.marker([clinicLat, clinicLng], { icon: customIcon }).addTo(clinicMap);
+            marker.bindPopup(`
+                <div style="font-family: 'Inter', sans-serif; text-align: center;">
+                    <strong style="color: #8B5CF6;">Smile Stom</strong><br>
+                    Алымбек Датка 264<br>
+                    <span style="font-size: 12px;">🦷 Стоматологиялык клиника</span>
+                </div>
+            `).openPopup();
+
+            const observer = new MutationObserver(() => {
+                const newIcon = L.divIcon({
+                    html: `<div style="background: var(--primary); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); border: 3px solid white;"><i class="fas fa-tooth" style="color: white; font-size: 20px;"></i></div>`,
+                    iconSize: [40, 40],
+                    popupAnchor: [0, -20],
+                    className: 'custom-marker'
+                });
+                marker.setIcon(newIcon);
+            });
+            observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initMap();
+        });
+
+        const kidsData = {
+            'gramota': {
+                icon: '<i class="fas fa-certificate"></i>',
+                title: 'Баатырлык үчүн грамоталар',
+                items: [
+                    '<i class="fas fa-award" style="color: #db2777;"></i> "Биринчи тиш жулунгуч" грамотасы',
+                    '<i class="fas fa-award" style="color: #db2777;"></i> "Эң эр жүрөк бейтап" наамы',
+                    '<i class="fas fa-award" style="color: #db2777;"></i> "Тиш перисинин досу" күбөлүгү',
+                    '<i class="fas fa-award" style="color: #db2777;"></i> "Мыкты жылмаюу" мактоо баракчасы'
+                ]
+            },
+            'multfilm': {
+                icon: '<i class="fas fa-tv"></i>',
+                title: 'Мультфильмдер топтому',
+                items: [
+                    '<i class="fas fa-film" style="color: #2563eb;"></i> "Керемет көч" жана башка мультфильмдер',
+                    '<i class="fas fa-film" style="color: #2563eb;"></i> "Маша жана Аюу", "Фиксики"',
+                    '<i class="fas fa-film" style="color: #2563eb;"></i> Disney жана Pixar мультфильмдери',
+                    '<i class="fas fa-film" style="color: #2563eb;"></i> Баланын каалоосу боюнча YouTube Kids'
+                ]
+            },
+            'belek': {
+                icon: '<i class="fas fa-gift"></i>',
+                title: 'Белектер жана сюрприздер',
+                items: [
+                    '<i class="fas fa-box-open" style="color: #d97706;"></i> Түркүн түстүү тиш щеткалары',
+                    '<i class="fas fa-box-open" style="color: #d97706;"></i> Фирмалык чаптамалар (стикерлер)',
+                    '<i class="fas fa-box-open" style="color: #d97706;"></i> Кичинекей жумшак оюнчуктар',
+                    '<i class="fas fa-box-open" style="color: #d97706;"></i> Момпосуйлар (тишке зыянсыз)'
+                ]
+            },
+            'gigiena': {
+                icon: '<i class="fas fa-tooth"></i>',
+                title: 'Гигиена сабактары',
+                items: [
+                    '<i class="fas fa-magic" style="color: #059669;"></i> Тишти туура жана кызыктуу жуу ыкмалары',
+                    '<i class="fas fa-magic" style="color: #059669;"></i> Тиш жибин (флосс) колдонууну үйрөнүү',
+                    '<i class="fas fa-magic" style="color: #059669;"></i> Кариестин пайда болуу себептери',
+                    '<i class="fas fa-magic" style="color: #059669;"></i> Пайдалуу жана зыяндуу азыктарды айырмалоо'
+                ]
+            },
+            'mamile': {
+                icon: '<i class="fas fa-heart"></i>',
+                title: 'Психологиялык ыкмалар',
+                items: [
+                    '<i class="fas fa-smile-beam" style="color: #7c3aed;"></i> Биринчи кабыл алуу: "Таанышуу"',
+                    '<i class="fas fa-smile-beam" style="color: #7c3aed;"></i> Коркууну жеңүү үчүн оюн терапиясы',
+                    '<i class="fas fa-smile-beam" style="color: #7c3aed;"></i> Куралдарды кызыктуу аттар менен тааныштыруу',
+                    '<i class="fas fa-smile-beam" style="color: #7c3aed;"></i> Ата-энелер үчүн атайын кеңештер'
+                ]
+            },
+            'oyun': {
+                icon: '<i class="fas fa-gamepad"></i>',
+                title: 'Оюн зонасынын мүмкүнчүлүктөрү',
+                items: [
+                    '<i class="fas fa-palette" style="color: #ea580c;"></i> Сүрөт тартуу жана боёо бурчу',
+                    '<i class="fas fa-shapes" style="color: #ea580c;"></i> Конструкторлор жана лего',
+                    '<i class="fas fa-book" style="color: #ea580c;"></i> Балдар китептери жана жомоктор',
+                    '<i class="fas fa-robot" style="color: #ea580c;"></i> Интерактивдүү балдар оюнчуктары'
+                ]
+            }
+        };
+
+        function openKidsModal(category) {
+            const data = kidsData[category];
+            if (!data) return;
+
+            document.getElementById('kids-modal-icon').innerHTML = data.icon;
+            document.getElementById('kids-modal-title').innerText = data.title;
+
+            const listEl = document.getElementById('kids-modal-list');
+            listEl.innerHTML = '';
+            data.items.forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = item;
+                listEl.appendChild(li);
+            });
+
+            document.getElementById('kids-modal-overlay').style.display = 'flex';
+        }
+
+        function closeKidsModal() {
+            document.getElementById('kids-modal-overlay').style.display = 'none';
+        }
+
+        loadClients();
+
+        // --- Reviews System UI ---
+        const ratingStars = document.querySelectorAll('#rating-stars i');
+        const ratingInput = document.getElementById('review-rating');
+
+        ratingStars.forEach(star => {
+            star.addEventListener('click', () => {
+                const val = parseInt(star.getAttribute('data-val'));
+                ratingInput.value = val;
+                ratingStars.forEach(s => {
+                    if (parseInt(s.getAttribute('data-val')) <= val) {
+                        s.style.color = '#f59e0b';
+                    } else {
+                        s.style.color = '#d1d5db';
+                    }
+                });
+            });
+        });
+
+        const reviewForm = document.getElementById('reviewForm');
+        if (reviewForm) {
+            reviewForm.onsubmit = (e) => {
+                e.preventDefault();
+                const rating = ratingInput.value;
+                if (rating == 0) {
+                    alert('Сураныч, баа бериңиз (жылдыздарды басыңыз)');
+                    return;
+                }
+                const newReview = {
+                    id: Date.now().toString(),
+                    name: document.getElementById('review-name').value,
+                    doctor: document.getElementById('review-doctor').value,
+                    rating: parseInt(rating),
+                    text: document.getElementById('review-text').value,
+                    date: new Date().toLocaleDateString('ru-RU')
+                };
+                const reviews = JSON.parse(localStorage.getItem('smile_reviews')) || [];
+                reviews.unshift(newReview);
+                localStorage.setItem('smile_reviews', JSON.stringify(reviews));
+
+                reviewForm.reset();
+                ratingInput.value = 0;
+                ratingStars.forEach(s => s.style.color = '#d1d5db');
+                alert('Сиздин пикириңиз ийгиликтүү кошулду, чоң рахмат!');
+                if (typeof loadReviews === 'function') loadReviews();
+            };
+        }
+
+        function loadReviews() {
+            const reviewsList = document.getElementById('reviews-list');
+            if (!reviewsList) return;
+            let reviews = JSON.parse(localStorage.getItem('smile_reviews'));
+
+            if (!reviews || reviews.length === 0) {
+                reviewsList.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Пикирлер жок. Биринчилерден болуп пикир калтырыңыз!</p>';
+                return;
+            }
+
+            reviewsList.innerHTML = '';
+            reviews.forEach(r => {
+                let starsHtml = '';
+                for (let i = 0; i < 5; i++) {
+                    if (i < r.rating) starsHtml += '<i class="fas fa-star" style="color: #f59e0b;"></i> ';
+                    else starsHtml += '<i class="far fa-star" style="color: #d1d5db;"></i> ';
+                }
+
+                const card = document.createElement('div');
+                card.className = 'review-card';
+                card.innerHTML = `
+                    <div class="review-card-header">
+                        <h5><i class="far fa-user-circle" style="color: var(--primary); font-size:1.2rem;"></i> ${r.name}</h5>
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">${r.date || ''}</span>
+                    </div>
+                    <div class="review-card-doctor"><i class="fas fa-user-md" style="margin-right: 5px;"></i>${r.doctor}</div>
+                    <div style="margin-bottom: 10px;">${starsHtml}</div>
+                    <p>"${r.text}"</p>
+                `;
+                reviewsList.appendChild(card);
+            });
+        }
+
+        loadReviews();
+
+        // Burger menu logic
+        const burgerBtn = document.getElementById('burger-btn');
+        const navMenu = document.getElementById('nav-menu');
+
+        burgerBtn.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            if (navMenu.classList.contains('active')) {
+                burgerBtn.querySelector('i').classList.replace('fa-bars', 'fa-times');
+            } else {
+                burgerBtn.querySelector('i').classList.replace('fa-times', 'fa-bars');
+            }
+        });
+
+        function closeBurgerMenu() {
+            if (navMenu.classList.contains('active')) {
+                navMenu.classList.remove('active');
+                burgerBtn.querySelector('i').classList.replace('fa-times', 'fa-bars');
+            }
+        }
+    </script>
+    <script src="https://code.jivo.ru/widget/giIakD9lh9" async></script>
+</body>
+
+</html>
